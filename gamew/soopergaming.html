@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SooperGaming - The Ultimate Battle Arena</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #00ff9d;
+      --secondary: #ff00aa;
+      --dark: #0f0f1a;
+      --darker: #080810;
+      --light: #e0e0ff;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Orbitron', 'Arial', sans-serif;
+      background: #000 url('https://www.shutterstock.com/image-photo/futuristic-floating-arena-distant-planet-600nw-2593608481.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      overflow-x: hidden;
+    }
+    .bg-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(0,255,157,0.25), rgba(255,0,170,0.35)), rgba(10,10,30,0.92);
+      z-index: -1;
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; width: 100%;
+      padding: 20px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      transition: 0.5s;
+    }
+    header.scrolled {
+      background: rgba(10,10,20,0.95);
+      padding: 15px 5%;
+      box-shadow: 0 5px 20px rgba(0,255,157,0.3);
+    }
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(0,255,157,0.5);
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 30px;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      position: relative;
+      transition: 0.4s;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      width: 0; height: 3px;
+      bottom: -8px; left: 0;
+      background: var(--primary);
+      transition: 0.4s;
+    }
+    nav a:hover::after { width: 100%; }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .search-bar {
+      position: relative;
+    }
+    .search-bar input {
+      padding: 12px 20px 12px 45px;
+      width: 300px;
+      border-radius: 50px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      backdrop-filter: blur(10px);
+      transition: 0.4s;
+    }
+    .search-bar input::placeholder { color: rgba(255,255,255,0.6); }
+    .search-bar input:focus { outline: none; width: 350px; background: rgba(255,255,255,0.2); }
+    .search-bar i {
+      position: absolute;
+      left: 18px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+    .extra-buttons {
+      display: flex;
+      gap: 15px;
+    }
+    .extra-btn {
+      padding: 12px 25px;
+      background: transparent;
+      border: 2px solid var(--primary);
+      border-radius: 50px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.4s;
+    }
+    .extra-btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 20px rgba(0,255,157,0.6);
+    }
+    .download-btn {
+      padding: 12px 30px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      border: none;
+      border-radius: 50px;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.4s;
+      box-shadow: 0 0 20px rgba(0,255,157,0.6);
+    }
+    .download-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,255,157,0.8);
+    }
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 10%;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: 6.5rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+      animation: glow 2s infinite alternate;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 20px rgba(0,255,157,0.8); }
+      to { text-shadow: 0 0 50px rgba(255,0,170,0.8); }
+    }
+    .hero p {
+      font-size: 1.6rem;
+      max-width: 900px;
+      margin: 30px 0;
+      color: var(--light);
+    }
+    .countdown {
+      display: flex;
+      gap: 40px;
+      margin: 50px 0;
+    }
+    .time-box {
+      background: rgba(255,255,255,0.12);
+      padding: 25px;
+      border-radius: 20px;
+      min-width: 140px;
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(0,255,157,0.4);
+      box-shadow: 0 0 20px rgba(0,255,157,0.2);
+    }
+    .time-box span {
+      display: block;
+      font-size: 3.5rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    .heroes {
+      padding: 120px 5%;
+      background: rgba(10,10,30,0.96);
+    }
+    .section-title {
+      text-align: center;
+      font-size: 4rem;
+      margin-bottom: 100px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-filters {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .filter-btn {
+      padding: 10px 25px;
+      margin: 0 10px;
+      background: transparent;
+      border: 2px solid rgba(0,255,157,0.5);
+      border-radius: 30px;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.4s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 15px rgba(0,255,157,0.7);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 40px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: 0.6s;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    }
+    .hero-card:hover {
+      transform: translateY(-30px) scale(1.08);
+    }
+    .hero-card img {
+      width: 100%;
+      height: 500px;
+      object-fit: cover;
+      transition: 0.8s;
+    }
+    .hero-card:hover img {
+      transform: scale(1.3);
+    }
+    .hero-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.95));
+      padding: 40px 25px 25px;
+      transform: translateY(60px);
+      transition: 0.5s;
+    }
+    .hero-card:hover .hero-info {
+      transform: translateY(0);
+    }
+    .hero-name {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+    .hero-role {
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .news-ticker {
+      background: rgba(0,0,0,0.85);
+      padding: 25px;
+      text-align: center;
+      font-size: 1.3rem;
+      overflow: hidden;
+    }
+    .ticker-content {
+      display: inline-block;
+      white-space: nowrap;
+      animation: ticker 35s linear infinite;
+    }
+    @keyframes ticker {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    footer {
+      background: var(--darker);
+      padding: 100px 5% 50px;
+      text-align: center;
+    }
+    .social-icons a {
+      color: #fff;
+      font-size: 2.5rem;
+      margin: 0 20px;
+      transition: 0.4s;
+    }
+    .social-icons a:hover {
+      color: var(--primary);
+      transform: translateY(-15px);
+    }
+    @media (max-width: 1024px) {
+      .search-bar input { width: 200px; }
+      .search-bar input:focus { width: 250px; }
+      .extra-buttons { gap: 10px; }
+      .extra-btn { padding: 10px 20px; font-size: 0.9rem; }
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 4.5rem; }
+      .header-right { flex-direction: column; gap: 15px; }
+      .search-bar input { width: 250px; }
+      nav ul { flex-wrap: wrap; justify-content: center; gap: 15px; }
+      .countdown { gap: 20px; flex-wrap: wrap; }
+      .time-box { min-width: 100px; padding: 15px; }
+      .time-box span { font-size: 2.5rem; }
+    }
+    
+    /* Hero Carousel with Parallax Feel */
+        .hero { height: 100vh; position: relative; overflow: hidden; }
+        .hero-slide {
+            position: absolute; inset: 0; background: no-repeat center center/cover; display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 2s ease; filter: brightness(0.8);
+        }
+        .hero-slide.active { opacity: 1; }
+        .hero-overlay { position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 20%, #0d0d0d 80%); }
+        .hero-content { text-align: center; z-index: 2; max-width: 1600px; padding: 0 4rem; animation: fadeIn 2s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-content h1 { font-family: 'Orbitron', sans-serif; font-size: 8rem; margin-bottom: 2rem; background: linear-gradient(to right, #00ffff, #ff00ff, #00ff00, #ffff00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 50px rgba(0,255,255,0.9); }
+        .hero-content p { font-size: 3rem; margin-bottom: 6rem; opacity: 0.95; text-shadow: 0 0 25px #000; font-family: 'Exo 2', sans-serif; }
+        .cta-buttons { display: flex; gap: 4rem; justify-content: center; flex-wrap: wrap; }
+        .cta-btn {
+            padding: 2.2rem 5.5rem; background: linear-gradient(45deg, #00ffff, #ff00ff); border-radius: 80px; font-weight: bold; font-size: 2.2rem;
+            transition: all 0.6s; box-shadow: 0 0 40px rgba(0,255,255,0.7); position: relative; overflow: hidden;
+        }
+        .cta-btn::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, #ffff00 0%, transparent 70%); opacity: 0; transition: 0.6s; }
+        .cta-btn:hover { transform: translateY(-10px) scale(1.1); box-shadow: 0 0 70px rgba(255,0,255,1); }
+        .cta-btn:hover::before { opacity: 0.3; animation: shine 1.5s infinite; }
+        @keyframes shine { 0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); } 100% { transform: translateX(100%) translateY(100%) rotate(45deg); } }
+
+        /* Sections with Varied Backgrounds */
+        section { padding: 14rem 0; }
+        .section-title { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 5.5rem; margin-bottom: 10rem; background: linear-gradient(to right, #ff00ff, #00ffff, #00ff00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px rgba(255,0,255,0.6); animation: glow 4s infinite alternate; }
+        @keyframes glow { 0% { text-shadow: 0 0 20px #00ffff; } 100% { text-shadow: 0 0 60px #ff00ff; } }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 6rem; max-width: 1800px; margin: 0 auto; padding: 0 5rem; }
+
+        /* Tournament Cards with Extra Effects */
+        .tournament-card {
+            background: linear-gradient(135deg, #16213e, #0f3460, #1e0b3a); border-radius: 50px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,255,255,0.3);
+            transition: all 0.7s; border: 3px solid #00ff00;
+        }
+        .tournament-card:hover { transform: translateY(-40px) rotate(2deg); box-shadow: 0 50px 100px rgba(0,255,0,0.6); }
+        .tournament-img { height: 450px; overflow: hidden; position: relative; }
+        .tournament-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s; }
+        .tournament-card:hover .tournament-img img { transform: scale(1.3) rotate(5deg); }
+        .tournament-info { padding: 5rem; text-align: center; }
+        .tournament-info h3 { font-size: 3rem; margin-bottom: 2rem; color: #ffff00; }
+        .prize { font-size: 3.5rem; font-weight: 900; background: linear-gradient(to right, #00ff00, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* News Cards Variety */
+        .news-card {
+            background: linear-gradient(to top, #1a0b2e, #16213e); border-radius: 50px; overflow: hidden; box-shadow: 0 30px 80px rgba(255,0,255,0.3);
+            transition: transform 0.7s; border: 2px solid #ff00ff;
+        }
+        .news-card:hover { transform: translateY(-30px) scale(1.05); }
+        .news-card img { width: 100%; height: 500px; object-fit: cover; transition: filter 0.7s; }
+        .news-card:hover img { filter: brightness(1.3) saturate(1.5); }
+
+        /* Leaderboard with Neon Borders */
+        .table-container { max-width: 1700px; margin: 0 auto; padding: 0 5rem; overflow: hidden; border-radius: 50px; }
+        table {
+            width: 100%; background: linear-gradient(to bottom, #121225, #1e0b3a); border-radius: 50px; overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,255,0,0.4); border: 4px solid #00ff00;
+        }
+        th { background: linear-gradient(90deg, #ff00ff, #00ffff, #00ff00); padding: 4rem; font-size: 2.5rem; text-shadow: 0 0 20px #000; }
+        td { padding: 3rem; text-align: center; font-size: 1.8rem; border-bottom: 2px dashed #00ffff44; transition: 0.4s; }
+        tr:hover td { background: rgba(0,255,255,0.1); color: #ffff00; }
+
+        /* Team & Player Cards */
+        .team-card, .player-card {
+            background: linear-gradient(135deg, #0f3460, #16213e); border-radius: 50px; padding: 5rem; text-align: center;
+            box-shadow: 0 30px 80px rgba(255,0,255,0.4); transition: all 0.7s; border: 3px solid #ffff00;
+        }
+        .team-card:hover, .player-card:hover { transform: scale(1.1) rotate(3deg); box-shadow: 0 50px 100px rgba(255,255,0,0.7); }
+        .team-card img, .player-card img { width: 100%; max-width: 300px; height: auto; object-fit: contain; filter: drop-shadow(0 0 40px #00ffff); transition: 0.7s; border-radius: 20px; }
+        .player-card img { border-radius: 50%; border: 10px solid #ff00ff; }
+.cta-buttons a{
+  text-decoration: none;
+}
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="bg-overlay"></div>
+
+  <header id="header">
+    <div class="logo">SooperGaming!</div>
+    <nav>
+      <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#tournaments">Tournaments</a></li>
+                    <li><a href="#news">News</a></li>
+                    <li><a href="#leaderboard">Leaderboard</a></li>
+                    <li><a href="#heroes">Heroes</a></li>
+                    <li><a href="#games">Games</a></li>
+                    <li><a href="#teams">Teams</a></li>
+                    <li><a href="#players">Players</a></li>
+                    
+
+      </ul>
+    </nav>
+    <div class="header-right">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchBox" placeholder="Search heroes, news, players...">
+      </div>
+      <div class="extra-buttons">
+        <a href="C:\Users\temp\Documents\gamew\googlelogin.html"><button class="extra-btn">LOGIN</button></a>
+         <a href="C:\Users\temp\Documents\gamew\resister.html"><button class="extra-btn">REGISTER</button></a>
+      </div>
+     <a href="https://play.google.com/store/apps/details?id=com.mobiin.gp&pcampaignid=web_share"> <button class="download-btn">PLAY NOW FREE</button></a>
+    </div>
+  </header>
+
+  <section id="home" class="hero">
+    <h1>SooperGaming</h1>
+    <p>Dive into the next-generation battle arena with stunning visuals, strategic depth, and legendary heroes. Dominate the futuristic battlefield in epic 5v5 team fights!</p>
+    <div class="countdown" id="countdown">
+      <div class="time-box"><span id="days">10</span>Days</div>
+      <div class="time-box"><span id="hours">12</span>Hours</div>
+      <div class="time-box"><span id="minutes">34</span>Minutes</div>
+      <div class="time-box"><span id="seconds">56</span>Seconds</div>
+    </div>
+    <a href="https://play.google.com/store/apps/details?id=com.mobiin.gp&pcampaignid=web_share"><button class="download-btn" style="font-size:1.8rem;padding:25px 60px;">DOWNLOAD NOW - EARLY ACCESS</button></a>
+  </section>
+    <section id="tournaments"class="hero">
+        <div class="hero-slide active" style="background-image: url('https://thumbs.dreamstime.com/b/captivating-esports-arena-awaits-bathed-vibrant-neon-lights-showcasing-team-logos-creating-electrifying-atmosphere-405771190.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('https://thumbs.dreamstime.com/z/vibrant-esports-arena-design-perfect-gaming-tournaments-broadcasts-stage-modern-bright-neon-tournament-purple-pink-blue-365935614.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('https://thumbs.dreamstime.com/b/neon-lit-esports-arena-shining-trophy-center-cyber-gaming-tournament-hall-champion-s-cup-stage-306967562.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('https://thumbs.dreamstime.com/b/neon-lit-esports-arena-shining-trophy-center-cyber-gaming-tournament-hall-champion-s-cup-stage-306967556.jpg');"></div>
+        <div class="hero-slide" style="background-image: url('https://thumbs.dreamstime.com/b/captivating-image-showcasing-futuristic-esports-stage-bathed-vibrant-blue-light-ready-high-stakes-professional-gaming-405647341.jpg');"></div>
+        <div class="hero-overlay"></div>
+        <ul id="list">
+        <div class="hero-content">
+            <h1>Sooper GAMING 2025</h1>
+            <p>The World's Most Epic Gaming & Esports Destination - December 21, 2025</p>
+            <div class="cta-buttons">
+               <a href="https://www.youtube.com/live/EM5xDSrYBcg?si=RpWpljwTX2nmFEKh" class="cta-btn" target="_blank">
+  ▶️ Live Tournaments Video
+</a>
+        <div class="cta-buttons">
+               <a href="https://youtu.be/NnGET411fRw?si=eY0jfqCaiIQ02ht7" class="cta-btn" target="_blank">
+               ▶️ Breaking News ⚡
+                      </a>
+            </div>
+        </div>
+    </section>
+
+    <section >
+        <h2 class="section-title">Live & Upcoming Tournaments</h2><tr
+        <div class="grid">
+            <div class="tournament-card">
+                <div class="tournament-img">
+                    <img src="https://esportsinsider.com/wp-content/uploads/2024/12/MLBB-EWC-large.png" alt="Esports World Cup 2025">
+                </div>
+                <div class="tournament-info">
+                    <h3>Esports World Cup 2025</h3>
+                    <p class="prize">$2,000,000 Prize Pool</p>
+                    <p>Live Now - Finals Stage</p>
+                </div>
+            </div>
+            <div class="tournament-card">
+                <div class="tournament-img">
+                    <img src="https://i0.wp.com/gamingonphone.com/wp-content/uploads/2025/11/Mobile-Legends-MLBB-Sora-Hero-December-Game-Cover.jpg" alt="Valorant Champions 2025">
+                </div>
+                <div class="tournament-info">
+                    <h3>Sooper Gaming</h3>
+                    <p class="prize">$1,500,000 Prize Pool</p>
+                    <p>Upcoming - December 22</p>
+                </div>
+            </div>
+            <div class="tournament-card">
+                <div class="tournament-img">
+                    <img src="https://en.moonton.com/upload/image/20250611/0be9e474f63314ab35a0da0be3e65aee.png" alt="Fortnite Global Championship">
+                </div>
+                <div class="tournament-info">
+                    <h3>SooperGaming Global Championship</h3>
+                    <p class="prize">$3,000,000 Prize Pool</p>
+                    <p>Ongoing - Quarter Finals</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="news" style="background: linear-gradient(to bottom, #0a0a12, #05050f);">
+        <h2 class="section-title">Latest Gaming News</h2>
+        <div class="grid">
+            <div class="news-card">
+                <img src="https://th.bing.com/th/id/OIP.LfbB9uajEZ8L2kJON06wXgHaEK?w=333&h=187&c=7&r=0&o=7&cb=ucfimg2&pid=1.7&rm=3&ucfimg=1" alt="Doom The Dark Ages">
+                <div class="tournament-info">
+                    <h3>New Doom: The Dark Ages Revealed</h3>
+                    <p>Major headline from Xbox Direct 2025</p>
+                </div>
+            </div>
+            <div class="news-card">
+                <img src="https://th.bing.com/th/id/OIP.F3ZRrG8FTUm_MhkbCtVOTwHaEK?w=333&h=187&c=7&r=0&o=7&cb=ucfimg2&pid=1.7&rm=3&ucfimg=1" alt="Monster Hunter Wilds">
+                <div class="tournament-info">
+                    <h3>Monster Hunter Wilds Beta Breaks Records</h3>
+                    <p>Millions of players in first weekend</p>
+                </div>
+            </div>
+            <div class="news-card">
+                <img src="data:image/webp;base64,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" alt="AMD RX 9070 XT">
+                <div class="tournament-info">
+                    <h3>Mobanews</h3>
+                    <p>Next-gen graphics dominating benchmarks</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="leaderboard">
+        <h2 class="section-title">Global Esports Leaderboard 2025</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player/Team</th>
+                        <th>Game</th>
+                        <th>Points</th>
+                        <th>Earnings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>Falcons Esports</td><td>Moba legends</td><td>9850</td><td>$4.2M</td></tr>
+                    <tr><td>2</td><td>Team Liquid</td><td>Valorant</td><td>9420</td><td>$3.8M</td></tr>
+                    <tr><td>3</td><td>Fnatic</td><td>CS2</td><td>9100</td><td>$3.5M</td></tr>
+                    <tr><td>4</td><td>G2 Esports</td><td>Multiple</td><td>8850</td><td>$3.1M</td></tr>
+                    <tr><td>5</td><td>NRG</td><td>Fortnite</td><td>8600</td><td>$2.9M</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+  <section id="heroes">
+    <h2 class="section-title">LEGENDARY HEROES</h2>
+    <div class="hero-filters">
+      <button class="filter-btn active" data-role="all">ALL</button>
+      <button class="filter-btn" data-role="tank">TANK</button>
+      <button class="filter-btn" data-role="fighter">FIGHTER</button>
+      <button class="filter-btn" data-role="mage">MAGE</button>
+      <button class="filter-btn" data-role="assassin">ASSASSIN</button>
+      <button class="filter-btn" data-role="marksman">MARKSMAN</button>
+      <button class="filter-btn" data-role="support">SUPPORT</button>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-card" data-role="tank">
+        <img src="https://preview.redd.it/3ssto0y67ok41.jpg?width=1080&crop=smart&auto=webp&s=814d0936e8f1842e5384652ce532e0401b99a0d0" alt="Dragon Knight">
+        <div class="hero-info">
+          <div class="hero-name">Dragon Knight</div>
+          <div class="hero-role">TANK / WARRIOR</div>
+        </div>
+      </div>
+      <div class="hero-card" data-role="fighter">
+        <img src="https://cdnb.artstation.com/p/assets/images/images/037/761/569/large/vertexbee-studio-character-2d-concept-art-development-moba-game-stylized-vertexbee.jpg?1621264885" alt="Stylized Warrior">
+        <div class="hero-info">
+          <div class="hero-name">Blaze Fury</div>
+          <div class="hero-role">FIGHTER</div>
+        </div>
+      </div>
+      <div class="hero-card" data-role="mage">
+        <img src="https://static0.thegamerimages.com/wordpress/wp-content/uploads/wm/2025/04/xavier-zhuxin-and-vexana-in-a-split-image-of-mobile-legends-s-best-mages.jpg?w=1600&h=900&fit=crop" alt="Mages">
+        <div class="hero-info">
+          <div class="hero-name">Arcane Masters</div>
+          <div class="hero-role">MAGE</div>
+        </div>
+      </div>
+      <div class="hero-card" data-role="assassin">
+        <img src="https://preview.redd.it/m5mjflf5a3mx.png?width=1080&crop=smart&auto=webp&s=6ef181b6dc364d0d37f759559295ba517c63dbc6" alt="Phantom Assassin">
+        <div class="hero-info">
+          <div class="hero-name">Shadow Phantom</div>
+          <div class="hero-role">ASSASSIN</div>
+        </div>
+      </div>
+      <div class="hero-card" data-role="marksman">
+        <img src="https://w0.peakpx.com/wallpaper/142/978/HD-wallpaper-ashe-moba-art-archer-league-of-legends.jpg" alt="Ice Archer">
+        <div class="hero-info">
+          <div class="hero-name">Frost Archer</div>
+          <div class="hero-role">MARKSMAN</div>
+        </div>
+      </div>
+      <div class="hero-card" data-role="support">
+        <img src="https://cdn.mos.cms.futurecdn.net/4hu37Yxj3znwJJ8o5brEuG-2234-80.jpg" alt="Flower Healer">
+        <div class="hero-info">
+          <div class="hero-name">Bloom Guardian</div>
+          <div class="hero-role">SUPPORT / HEALER</div>
+        </div>
+      </div>
+      <!-- More heroes -->
+      <div class="hero-card" data-role="tank">
+        <img src="https://bleedingcool.com/wp-content/uploads/2024/07/Predecessor-Terra-1200x900.jpg" alt="Terra">
+        <div class="hero-info">
+          <div class="hero-name">Terra Guardian</div>
+          <div class="hero-role">TANK</div>
+        </div>
+      </div>
+      <div class="hero-card" data-role="mage">
+        <img src="https://tse4.mm.bing.net/th/id/OIP.rSUaKCoFtvWbsIUVD9OkYgHaHa?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Nature Queen">
+        <div class="hero-info">
+          <div class="hero-name">Nature's Queen</div>
+          <div class="hero-role">MAGE / SUPPORT</div>
+        </div>
+      </div>
+    </div>
+  </section>
+    <section id="games" style="background: linear-gradient(to bottom, #0a0a12, #05050f);">
+        <h2 class="section-title">Games 2025</h2>
+        <div class="grid">
+            <div class="news-card">
+                <img src="https://res.ldrescdn.com/ldstore/18081002cdd3410b9c6fff4ec83524c3.jpg" alt="FragPunk">
+                <div class="tournament-info"><h3>SooperGaming20</h3></div>
+            </div>
+            <div class="news-card">
+                <img src="https://cdn.wallpapersafari.com/70/83/zNUQJ9.jpg" alt="Cyberpunk 2077 Ultimate">
+                <div class="tournament-info"><h3>SooperGaming22</h3></div>
+            </div>
+            <div class="news-card">
+                <img src="https://i0.wp.com/gamingonphone.com/wp-content/uploads/2021/03/mid-game.jpg" alt="Valorant">
+                <div class="tournament-info"><h3>SooperGaming24</h3></div>
+            </div>
+            <div class="news-card">
+                <img src="https://tse4.mm.bing.net/th/id/OIP.1I3S1vuP1imO2uZGY_0dLgHaEJ?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Fortnite Chapter 6">
+                <div class="tournament-info"><h3>SooperGaming25</h3></div>
+            </div>
+        </div>
+    </section>
+        <section id="teams">
+        <h2 class="section-title">Top Esports Teams</h2>
+        <div class="grid">
+            <div class="team-card">
+                <img src="https://tse1.mm.bing.net/th/id/OIP.WJAtQGtOHILx3KK4Mr8NTwHaEK?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Neon Panthers">
+                <p>Neon Panthers</p>
+            </div>
+            <div class="team-card">
+                <img src="https://thumbs.dreamstime.com/z/neon-blue-panther-head-glowing-mascot-gaming-logo-aggressive-animal-cyber-wildcat-striking-image-s-rendered-vibrant-colors-379253024.jpg" alt="Shadow Wolves">
+                <p>Shadow Wolves</p>
+            </div>
+            <div class="team-card">
+                <img src="https://thumbs.dreamstime.com/b/fierce-blue-neon-panther-esports-logo-illustration-ai-generated-vivid-electrifying-wild-animal-tiger-symbol-cyber-sports-logotype-374050608.jpg" alt="Cyber Titans">
+                <p>Cyber Titans</p>
+            </div>
+            <div class="team-card">
+                <img src="https://thumbs.dreamstime.com/b/bold-esports-team-logo-sharp-design-elements-vibrant-neon-colors-eye-catching-features-fierce-animal-head-surrounded-354153749.jpg" alt="Fierce Tigers">
+                <p>Fierce Tigers</p>
+            </div>
+        </div>
+    </section>
+ <section id="players" style="background: linear-gradient(to bottom, #0a0a12, #05050f);">
+        <h2 class="section-title">Pro Game Players</h2>
+        <div class="grid">
+            <div class="player-card">
+                <img src="https://yt3.googleusercontent.com/TIqK0IVCK6JL10ACJmJhUyjcnDQU1J8mHoq2vRnI-ap0JkONg8J8IkSXD3HeFge628eyPyDXJ2k=s160-c-k-c0x00ffffff-no-rj" alt="Pro Gamer">
+                <p>RaiStar</p>
+            </div>
+            <div class="player-card">
+                <img src="https://yt3.ggpht.com/6CxmQBUXtU15YO_bFxay6s1SU5uBkOqvQx42oUn4R_OunwtuqDVXkasex5XektSG7U0rxaomEw=s176-c-k-c0x00ffffff-no-rj-mo" alt="Intense Competitor">
+                <p>GyanGaming</p>
+            </div>
+            <div class="player-card">
+                <img src="https://www.shutterstock.com/image-photo/concept-cybersport-team-portrait-young-260nw-2205023391.jpg" alt="Focused Champion">
+                <p>Focused Champion</p>
+            </div>
+            <div class="player-card">
+                <img src="https://www.shutterstock.com/image-photo/portrait-pro-bearded-male-gamer-260nw-2442107737.jpg" alt="MVP Player">
+                <p>MVP Player</p>
+            </div>
+        </div>
+    </section>
+
+    
+  <div class="news-ticker">
+    <div class="ticker-content">
+      🔥 SEASON 1 LAUNCHING SOON - ONLY 10 DAYS LEFT! | 🏆 $2,000,000 GLOBAL TOURNAMENT | 🎁 FREE EPIC SKINS FOR FIRST 1M PLAYERS | ⚡ NEW HEROES EVERY MONTH | 🌟 JOIN THE LEGENDS NOW!
+    </div>
+  </div>
+
+  <footer>
+    <div class="social-icons">
+      <a href="discord.gg/Wu9hgcbaHs"><i class="fab fa-discord"></i></a>
+      <a href="https://www.youtube.com/@Mobalegends55official"><i class="fab fa-youtube"></i></a>
+      <a href="https://chat.whatsapp.com/H0hG6niVPoFLLGfuIFpA55"><i class="fab fa-whatsapp"></i></a>
+      <a href="https://www.instagram.com/mobalegends55official"><i class="fab fa-instagram"></i></a>
+      <a href="https://www.facebook.com/mobalegends5v5"><i class="fab fa-facebook"></i></a>
+    </div>
+    <p>&copy; 2025 SooperGaming. All rights reserved. | Privacy Policy | Terms of Service</p>
+  </footer>
+</ul>
+  <script>
+    // Header scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 100);
+    });
+
+    // Simple hero filter
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const heroCards = document.querySelectorAll('.hero-card');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const role = btn.getAttribute('data-role');
+
+        heroCards.forEach(card => {
+          if (role === 'all' || card.getAttribute('data-role') === role) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Countdown Timer (example: 10 days from Dec 21, 2025 → Dec 31, 2025)
+    const countdown = () => {
+      const end = new Date('2025-12-31T00:00:00');
+      const now = new Date();
+      const diff = end - now;
+
+      if (diff < 0) {
+        document.getElementById('countdown').innerHTML = '<h2>LAUNCHED! PLAY NOW!</h2>';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = days.toString().padStart(2, '0');
+      document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+      document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+      document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+    };
+    setInterval(countdown, 1000);
+    countdown();
+    const input = document.getElementById("searchBox");
+  const items = document.querySelectorAll("#list li");
+
+  input.addEventListener("input", () => {
+    const query = input.value.toLowerCase();
+    items.forEach(item => {
+      item.style.display = item.textContent.toLowerCase().includes(query) ? "" : "none";
+    });
+  });
+  </script>
+</body>
+</html>
